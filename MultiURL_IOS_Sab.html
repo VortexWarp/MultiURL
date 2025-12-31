@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Multi-URL Loader</title>
+</head>
+<body>
+<script>
+(function(){
+    const urls=[
+        "https://bad-world.co.uk/products/sabrina",
+        "https://bad-world.co.uk/products/sabrina_carpenter",
+        "https://bad-world.co.uk/products/sabrinacarpenter",
+	"https://bad-world.co.uk/products/sab",
+	"https://bad-world.co.uk/products/tears",
+	"https://bad-world.co.uk/products/fruitcake",
+	"https://bad-world.co.uk/products/newyears"
+    ];
+    let i=0;
+
+    function tryNext(){
+        if(i>=urls.length) return; // no valid product found
+        const url=urls[i++];
+        const domain=new URL(url).hostname;
+        fetch(url.replace(/\/?$/,"")+".xml")
+            .then(r=>r.text())
+            .then(t=>{
+                const id=(new DOMParser().parseFromString(t,"text/xml"))
+                         .querySelector("variants > variant > id");
+                if(!id) tryNext(); // try next URL silently
+                else {
+                    // redirect current tab to cart URL
+                    window.location.href=`https://${domain}/cart/${encodeURIComponent(id.textContent.trim())}:1?&payment=shop_pay`;
+                }
+            })
+            .catch(tryNext); // try next URL silently on fetch error
+    }
+
+    tryNext();
+})();
+</script>
+</body>
+</html>
